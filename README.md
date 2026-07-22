@@ -6,6 +6,8 @@
 
 The [Bayarcash](https://bayarcash.com/) SDK provides an idiomatic Go interface for interacting with Bayarcash's Payment Gateway API. It supports both API **v2** (default) and **v3**, with additional query features available in v3. It is a feature-parity port of the official Bayarcash PHP SDK and depends only on the Go standard library.
 
+📖 **API documentation:** [pkg.go.dev/github.com/bayarcash/go-sdk](https://pkg.go.dev/github.com/bayarcash/go-sdk)
+
 ## Table of Contents
 
 - [Requirements](#requirements)
