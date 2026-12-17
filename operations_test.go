@@ -218,6 +218,31 @@ func TestMultiChannelPaymentIntentFormEncoding(t *testing.T) {
 	}
 }
 
+func TestAutosubmitFormSendsOneAndBankCode(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_ = r.ParseForm()
+		if r.PostForm.Get("autosubmit_form") != "1" {
+			t.Errorf("autosubmit_form = %q, want \"1\": the API's boolean rule refuses \"true\"", r.PostForm.Get("autosubmit_form"))
+		}
+		if r.PostForm.Get("payer_bank_code") != "ABB0233" {
+			t.Errorf("payer_bank_code = %q", r.PostForm.Get("payer_bank_code"))
+		}
+		_, _ = w.Write([]byte(`{"id":"pi_1"}`))
+	}))
+	defer srv.Close()
+
+	req := PaymentIntentRequest{
+		OrderNumber:    "O",
+		Amount:         "1.00",
+		PaymentChannel: []int{FPX},
+		AutosubmitForm: true,
+		PayerBankCode:  "ABB0233",
+	}
+	if _, err := newTestClient(srv).CreatePaymentIntent(context.Background(), req); err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+}
+
 func TestV3OnlyMethodErrorsOnV2(t *testing.T) {
 	c := New("test-token")
 	if _, err := c.GetAllTransactions(context.Background(), TransactionFilters{}); err == nil {

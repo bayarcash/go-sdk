@@ -181,8 +181,25 @@ intent, err := client.CreatePaymentIntent(ctx, req)
 | `PayerTelephoneNumber` | ➖ | Required for e-wallet / DuitNow channels. |
 | `ReturnURL` | ➖ | Where the payer's browser is redirected after payment. |
 | `CallbackURL` | ➖ | Server-to-server notification URL. |
+| `AutosubmitForm` | ➖ | FPX only. Sends the payer straight to their bank. See below. |
+| `PayerBankCode` | ➖ | Required with `AutosubmitForm`. A `BankCode` from `FpxBanksList`. |
 | `Metadata` | ➖ | `map[string]string` echoed back to you. |
 | `Checksum` | ➖ | Recommended. See below. |
+
+### Sending the payer straight to their bank (FPX)
+
+If your site shows its own bank list, pass the payer's choice so the Bayarcash page goes directly to that bank's login instead of asking again:
+
+```go
+req := bayarcash.PaymentIntentRequest{
+    // ...required fields as above
+    PaymentChannel: []int{bayarcash.FPX},
+    AutosubmitForm: true,
+    PayerBankCode:  "ABB0233", // BankCode from client.FpxBanksList(ctx)
+}
+```
+
+`PaymentChannel` must be FPX alone; with any other channel the API ignores `AutosubmitForm` and shows the bank picker. These two fields are not part of the checksum.
 
 ### Checksum
 

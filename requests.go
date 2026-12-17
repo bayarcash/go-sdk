@@ -29,6 +29,9 @@ type PaymentIntentRequest struct {
 	PayerTelephoneNumber string
 	ReturnURL            string
 	CallbackURL          string
+	// AutosubmitForm skips the bank picker. FPX only, needs PayerBankCode.
+	AutosubmitForm bool
+	PayerBankCode  string // a BankCode from FpxBanksList
 	// Metadata is echoed back by the gateway. Sent as metadata[key]=value.
 	Metadata map[string]string
 	Checksum string
@@ -58,6 +61,10 @@ func (r PaymentIntentRequest) toValues() url.Values {
 	setStr(v, "payer_telephone_number", r.PayerTelephoneNumber)
 	setStr(v, "return_url", r.ReturnURL)
 	setStr(v, "callback_url", r.CallbackURL)
+	if r.AutosubmitForm {
+		v.Set("autosubmit_form", "1") // the API refuses "true"
+	}
+	setStr(v, "payer_bank_code", r.PayerBankCode)
 	for k, val := range r.Metadata {
 		v.Set("metadata["+k+"]", val)
 	}
